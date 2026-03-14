@@ -146,6 +146,11 @@ $calculated-max-width-twice-widest: $break-point-widest + 2 * $card-width;
   .top-sites-list {
     padding-block-start: 0;
   }
+
+  // @nova-cleanup(remove-conditional): Remove .nova-enabled selector, make default behavior
+  .nova-enabled & {
+    display: contents;
+  }
 }
 
 // container for drop zone
@@ -612,7 +617,7 @@ $calculated-max-width-twice-widest: $break-point-widest + 2 * $card-width;
     .invalid {
       input {
         &[type='text'] {
-          border: 1px solid var(--outline-color-error);
+          border: 1px solid var(--border-color-error);
           box-shadow: $input-error-boxshadow;
         }
       }

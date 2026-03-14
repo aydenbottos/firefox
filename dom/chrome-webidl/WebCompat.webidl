@@ -11,11 +11,11 @@ dictionary CkEditorVersion {
   required DOMString version;
 };
 
-callback GwtPotentialElementShim = undefined();
+dictionary ZComponents {};
 
 [GenerateInit]
 dictionary CkEditorProperty {
   CkEditorVersion CKEDITOR;
   CkEditorVersion JEDITOR;
-  GwtPotentialElementShim GwtPotentialElementShim;
+  ZComponents ZComponents;
 };

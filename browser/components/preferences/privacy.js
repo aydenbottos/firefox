@@ -223,6 +223,7 @@ Preferences.addAll([
 
   // Popups
   { id: "dom.disable_open_during_load", type: "bool" },
+  { id: "dom.security.framebusting_intervention.enabled", type: "bool" },
 
   // Passwords
   { id: "signon.rememberSignons", type: "bool" },
@@ -939,7 +940,10 @@ Preferences.addSetting({
   visible: ({ ipProtectionVisible, ipProtectionNotOptedIn }) =>
     ipProtectionVisible.value && ipProtectionNotOptedIn.value,
   onUserClick() {
-    IPProtection.getPanel(window.browsingContext.topChromeWindow)?.enroll();
+    IPProtection.getPanel(window.browsingContext.topChromeWindow)?.enroll({
+      entrypoint: "vpn_integration_settings",
+      utm_source: "settings",
+    });
   },
 });
 
@@ -1078,10 +1082,27 @@ Preferences.addSetting({
   pref: "browser.ipProtection.bandwidth.enabled",
 });
 Preferences.addSetting({
+  id: "ipProtectionBandwidthSection",
+  deps: [
+    "ipProtectionVisible",
+    "ipProtectionBandwidthVisible",
+    "ipProtectionNotOptedIn",
+  ],
+  visible: ({
+    ipProtectionVisible,
+    ipProtectionBandwidthVisible,
+    ipProtectionNotOptedIn,
+  }) =>
+    ipProtectionVisible.value &&
+    ipProtectionBandwidthVisible.value &&
+    !ipProtectionNotOptedIn.value,
+});
+Preferences.addSetting({
   id: "ipProtectionBandwidth",
   deps: [
     "ipProtectionVisible",
     "ipProtectionBandwidthVisible",
+    "ipProtectionBandwidthSection",
     "ipProtectionNotOptedIn",
   ],
   visible: ({
@@ -1978,12 +1999,46 @@ Preferences.addSetting({
   pref: "dom.disable_open_during_load",
 });
 Preferences.addSetting({
-  id: "popupPolicyButton",
-  deps: ["popupPolicy"],
-  onUserClick: () => gPrivacyPane.showPopupExceptions(),
-  disabled: ({ popupPolicy }) => {
-    return !popupPolicy.value || popupPolicy.locked;
+  id: "redirectPolicy",
+  pref: "dom.security.framebusting_intervention.enabled",
+});
+// This button controls both the pop-up and framebusting prefs. They are split
+// up for testing reasons, but user-facing, they can only be modified together.
+// Thus, we need some special handling here. We only consider the checkbox to be
+// checked if both prefs are enabled, otherwise it is unchecked. In the special
+// case that one of the prefs is locked, the checkbox should only control the
+// other pref.
+Preferences.addSetting({
+  id: "popupAndRedirectPolicy",
+  deps: ["popupPolicy", "redirectPolicy"],
+  get: (_val, deps) => {
+    if (deps.popupPolicy.locked && !deps.redirectPolicy.locked) {
+      return deps.redirectPolicy.value;
+    }
+    if (!deps.popupPolicy.locked && deps.redirectPolicy.locked) {
+      return deps.popupPolicy.value;
+    }
+    return deps.popupPolicy.value && deps.redirectPolicy.value;
   },
+  set: (val, deps) => {
+    if (!deps.popupPolicy.locked) {
+      deps.popupPolicy.value = val;
+    }
+    if (!deps.redirectPolicy.locked) {
+      deps.redirectPolicy.value = val;
+    }
+  },
+  disabled: ({ popupPolicy, redirectPolicy }) =>
+    popupPolicy.locked && redirectPolicy.locked,
+});
+Preferences.addSetting({
+  id: "popupAndRedirectPolicyButton",
+  deps: ["popupPolicy", "redirectPolicy"],
+  onUserClick: () => gPrivacyPane.showPopupExceptions(),
+  disabled: ({ popupPolicy, redirectPolicy }) =>
+    !popupPolicy.value ||
+    !redirectPolicy.value ||
+    (popupPolicy.locked && redirectPolicy.locked),
 });
 Preferences.addSetting({
   id: "warnAddonInstall",

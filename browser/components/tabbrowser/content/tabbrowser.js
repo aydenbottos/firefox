@@ -777,7 +777,7 @@
       }
 
       for (const tab of unchangedRemoteness) {
-        reloadBrowser(tab, reloadFlags);
+        reloadBrowser(tab);
       }
 
       function reloadBrowser(tab) {
@@ -1493,6 +1493,7 @@
 
       let profileIdentifier =
         SelectableProfileService?.isEnabled &&
+        SelectableProfileService.getCachedProfileCount() > 1 &&
         SelectableProfileService.currentProfile?.name.replace(/\0/g, "");
       // Note that empty/falsy bits get filtered below.
 
@@ -3622,17 +3623,6 @@
       }
       this.setIsSplitViewActive(true, tabs);
       this.tabpanels.splitViewPanels = panels;
-    }
-
-    /**
-     * Hide the list of tabs <browsers> that are part of a split view.
-     *
-     * @param {MozTabbrowserTab[]} tabs
-     */
-    hideSplitViewPanels(tabs) {
-      for (const tab of tabs) {
-        this.tabpanels.removePanelFromSplitView(tab.linkedPanel);
-      }
     }
 
     /**
@@ -10897,18 +10887,14 @@ var TabContextMenu = {
     });
   },
 
-  ungroupTabs() {
-    for (let i = this.contextTabs.length - 1; i >= 0; i--) {
-      gBrowser.ungroupTab(this.contextTabs[i]);
-    }
-  },
-
-  ungroupSplitViews() {
+  ungroupTabsAndSplitViews() {
     let splitViews = new Set();
     for (const tab of this.contextTabs) {
-      if (!splitViews.has(tab.splitview)) {
+      if (tab.splitview && !splitViews.has(tab.splitview)) {
         splitViews.add(tab.splitview);
         gBrowser.ungroupSplitView(tab.splitview);
+      } else if (!tab.splitview) {
+        gBrowser.ungroupTab(tab);
       }
     }
   },

@@ -47,10 +47,11 @@ unauthenticated-hide-location-message-2 = Hide your location while browsing in {
 unauthenticated-bandwidth-limit-message = Get { $maxUsage } GB of free VPN data every month.
 unauthenticated-get-started = Get started
 
-site-exclusion-toggle-label = Use VPN for this site
-site-exclusion-toggle-enabled =
+site-exclusion-toggle-enabled-1 =
+  .label = Use VPN for this site
   .aria-label = VPN is on for this site
-site-exclusion-toggle-disabled =
+site-exclusion-toggle-disabled-1 =
+  .label = Use VPN for this site
   .aria-label = VPN is off for this site
 
 ipprotection-settings-link =
@@ -137,9 +138,6 @@ ip-protection-description =
   .description = Built-in VPN to enhance your privacy while browsing on { -brand-short-name }.
 ip-protection-learn-more = Learn more
 
-ip-protection-site-exceptions =
-  .label = Site specific settings
-
 # Variables:
 #   $maxUsage (number) - The bandwidth limit of free VPN, in GB
 ip-protection-not-opted-in-2 =
@@ -176,7 +174,7 @@ ip-protection-exclusions-desc = Use VPN for all websites except ones on this lis
 
 ## IP Protection Bandwidth
 
-ip-protection-bandwidth-header = Monthly VPN data
+ip-protection-bandwidth-header-1 = Monthly data limit
 
 # Variables
 #   $usageLeft (number) - The amount of data a user has left in a month (in GB)

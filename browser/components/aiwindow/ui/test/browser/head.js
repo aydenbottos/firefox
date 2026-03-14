@@ -31,17 +31,55 @@ add_setup(async function () {
 /**
  * Opens a new AI Window
  *
+ * @param {object} options
+ * @param {string|boolean} options.waitForTabURL - URL to wait for or false to skip waiting
  * @returns {Promise<Window>}
  */
-async function openAIWindow() {
-  const win = await BrowserTestUtils.openNewBrowserWindow({ aiWindow: true });
+async function openAIWindow({ waitForTabURL = AIWINDOW_URL } = {}) {
+  info("Opening new AI Window");
+  const win = await BrowserTestUtils.openNewBrowserWindow({
+    aiWindow: true,
+    waitForTabURL,
+  });
+  info("Waiting for AI window attr");
   await BrowserTestUtils.waitForMutationCondition(
     win.document.documentElement,
     { attributes: true },
     () => win.document.documentElement.hasAttribute("ai-window")
   );
+  info("Promising focus");
   await SimpleTest.promiseFocus(win);
   return win;
+}
+
+/**
+ * Opens a new AI Window with about:blank
+ * and the chat assistant sidebar open
+ *
+ * @returns {Promise<{win: Window, sidebarBrowser: MozBrowser}>}
+ */
+async function openAIWindowWithSidebar() {
+  const win = await openAIWindow();
+  BrowserTestUtils.startLoadingURIString(
+    win.gBrowser.selectedBrowser,
+    "about:blank"
+  );
+  await BrowserTestUtils.browserLoaded(win.gBrowser.selectedBrowser);
+  AIWindowUI.toggleSidebar(win);
+  const sidebarBrowser = win.document.getElementById("ai-window-browser");
+  await BrowserTestUtils.waitForCondition(
+    () => sidebarBrowser.contentDocument?.querySelector("ai-window:defined"),
+    "Sidebar ai-window should be loaded"
+  );
+  return { win, sidebarBrowser };
+}
+
+function promiseNavigateAndLoad(browser, url) {
+  let loaded = BrowserTestUtils.browserLoaded(browser, {
+    wantLoad: url,
+  });
+  BrowserTestUtils.startLoadingURIString(browser, url);
+  return loaded;
 }
 
 /**
@@ -360,9 +398,14 @@ async function withServer(serverOptions, task) {
     set: [["browser.smartwindow.endpoint", `http://localhost:${port}/v1`]],
   });
 
+  const getFxAccountTokenStub = sinon
+    .stub(openAIEngine, "getFxAccountToken")
+    .resolves("mock-fxa-token");
+
   try {
     await task({ port });
   } finally {
+    getFxAccountTokenStub.restore();
     await SpecialPowers.popPrefEnv();
     await stopMockOpenAI(server);
   }

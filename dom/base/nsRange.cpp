@@ -3115,7 +3115,8 @@ static bool IsLastNonemptyRowGroupOfTable(nsIFrame* aFrame) {
   for (nsIFrame* c = aFrame; c; c = c->GetNextContinuation()) {
     for (nsIFrame* next = c->GetNextSibling(); next;
          next = next->GetNextSibling()) {
-      if (next->PrincipalChildList().FirstChild()) {
+      if (next->IsTableRowGroupFrame() &&
+          !next->PrincipalChildList().IsEmpty()) {
         return false;
       }
     }

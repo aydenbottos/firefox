@@ -2830,9 +2830,9 @@ dependencies = [
 
 [[package]]
 name = "glean"
-version = "67.0.0"
+version = "67.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b43d851e3966fafee2933c2891e6b7f7f346866bab7835cb0410700336f424b"
+checksum = "1dad1253e7c6c9056c3cd07e8dd896a7aec519a8d5c5f72b4c62f571c3d72480"
 dependencies = [
  "crossbeam-channel",
  "glean-core",
@@ -2845,9 +2845,9 @@ dependencies = [
 
 [[package]]
 name = "glean-core"
-version = "67.0.0"
+version = "67.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8146e9829a5fe15343fd3c42d8d41e478b02f68b8359346273cc56d7f7feff8"
+checksum = "0dbb14b253c35609e7b8b5b20d22b8bb6c6553451746a421fb7f1e7b81f5bc33"
 dependencies = [
  "android_logger",
  "bincode",
@@ -3018,8 +3018,8 @@ dependencies = [
 
 [[package]]
 name = "happy-eyeballs"
-version = "0.1.0"
-source = "git+https://github.com/mozilla/happy-eyeballs?tag=v0.1.0#68741fb9b59b48ba995808bbbe32d6c8bf6933e8"
+version = "0.2.0"
+source = "git+https://github.com/mozilla/happy-eyeballs?tag=v0.2.0#f4f9c5b7b3002103f4aef4335a80b840ad02624b"
 dependencies = [
  "log",
  "thiserror 2.0.12",
@@ -3030,11 +3030,13 @@ dependencies = [
 name = "happy_eyeballs_glue"
 version = "0.1.0"
 dependencies = [
+ "gecko-profiler",
  "happy-eyeballs",
  "libc",
  "log",
  "nserror",
  "nsstring",
+ "serde",
  "thin-vec",
  "winapi",
  "xpcom",
@@ -4924,7 +4926,7 @@ dependencies = [
 [[package]]
 name = "mtu"
 version = "0.3.0"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "bindgen 0.72.0",
  "cfg_aliases",
@@ -4943,7 +4945,7 @@ checksum = "a2983372caf4480544083767bf2d27defafe32af49ab4df3a0b7fc90793a3664"
 [[package]]
 name = "naga"
 version = "28.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=e114d2f0a7c094fcb0600a6df80e992878e4ff64#e114d2f0a7c094fcb0600a6df80e992878e4ff64"
+source = "git+https://github.com/gfx-rs/wgpu?rev=43f48b43ee8b31289f65c3d6c80444897fa1c80e#43f48b43ee8b31289f65c3d6c80444897fa1c80e"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -4968,8 +4970,8 @@ dependencies = [
 
 [[package]]
 name = "neqo-bin"
-version = "0.22.2"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+version = "0.23.1"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "clap",
  "clap-verbosity-flag",
@@ -4993,8 +4995,8 @@ dependencies = [
 
 [[package]]
 name = "neqo-common"
-version = "0.22.2"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+version = "0.23.1"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "enum-map",
  "env_logger",
@@ -5007,8 +5009,8 @@ dependencies = [
 
 [[package]]
 name = "neqo-crypto"
-version = "0.22.2"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+version = "0.23.1"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "bindgen 0.72.0",
  "enum-map",
@@ -5026,8 +5028,8 @@ dependencies = [
 
 [[package]]
 name = "neqo-http3"
-version = "0.22.2"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+version = "0.23.1"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "enumset",
  "http",
@@ -5045,8 +5047,8 @@ dependencies = [
 
 [[package]]
 name = "neqo-qpack"
-version = "0.22.2"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+version = "0.23.1"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "log",
  "neqo-common",
@@ -5059,8 +5061,8 @@ dependencies = [
 
 [[package]]
 name = "neqo-transport"
-version = "0.22.2"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+version = "0.23.1"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "enum-map",
  "enumset",
@@ -5079,8 +5081,8 @@ dependencies = [
 
 [[package]]
 name = "neqo-udp"
-version = "0.22.2"
-source = "git+https://github.com/mozilla/neqo?tag=v0.22.2#71889dfc61f8e61cc2cc37be78f0ec6b7ff39c0d"
+version = "0.23.1"
+source = "git+https://github.com/mozilla/neqo?tag=v0.23.1#586ab2255a13c3bfedf77fca07bdd934375b91cd"
 dependencies = [
  "cfg_aliases",
  "libc",
@@ -8274,7 +8276,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core"
 version = "28.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=e114d2f0a7c094fcb0600a6df80e992878e4ff64#e114d2f0a7c094fcb0600a6df80e992878e4ff64"
+source = "git+https://github.com/gfx-rs/wgpu?rev=43f48b43ee8b31289f65c3d6c80444897fa1c80e#43f48b43ee8b31289f65c3d6c80444897fa1c80e"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -8306,7 +8308,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-apple"
 version = "28.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=e114d2f0a7c094fcb0600a6df80e992878e4ff64#e114d2f0a7c094fcb0600a6df80e992878e4ff64"
+source = "git+https://github.com/gfx-rs/wgpu?rev=43f48b43ee8b31289f65c3d6c80444897fa1c80e#43f48b43ee8b31289f65c3d6c80444897fa1c80e"
 dependencies = [
  "wgpu-hal",
 ]
@@ -8314,7 +8316,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-windows-linux-android"
 version = "28.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=e114d2f0a7c094fcb0600a6df80e992878e4ff64#e114d2f0a7c094fcb0600a6df80e992878e4ff64"
+source = "git+https://github.com/gfx-rs/wgpu?rev=43f48b43ee8b31289f65c3d6c80444897fa1c80e#43f48b43ee8b31289f65c3d6c80444897fa1c80e"
 dependencies = [
  "wgpu-hal",
 ]
@@ -8322,7 +8324,7 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "28.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=e114d2f0a7c094fcb0600a6df80e992878e4ff64#e114d2f0a7c094fcb0600a6df80e992878e4ff64"
+source = "git+https://github.com/gfx-rs/wgpu?rev=43f48b43ee8b31289f65c3d6c80444897fa1c80e#43f48b43ee8b31289f65c3d6c80444897fa1c80e"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -8362,7 +8364,7 @@ dependencies = [
 [[package]]
 name = "wgpu-types"
 version = "28.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=e114d2f0a7c094fcb0600a6df80e992878e4ff64#e114d2f0a7c094fcb0600a6df80e992878e4ff64"
+source = "git+https://github.com/gfx-rs/wgpu?rev=43f48b43ee8b31289f65c3d6c80444897fa1c80e#43f48b43ee8b31289f65c3d6c80444897fa1c80e"
 dependencies = [
  "bitflags 2.10.0",
  "bytemuck",

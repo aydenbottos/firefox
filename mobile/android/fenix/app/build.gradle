@@ -22,8 +22,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.python.envs.plugin)
     alias(libs.plugins.protobuf.plugin)
-    id 'org.mozilla.nimbus-gradle-plugin'
     id 'ApkSizePlugin'
+    id 'org.mozilla.conventions.zip-test-reports'
+    id 'org.mozilla.nimbus-gradle-plugin'
 }
 
 apply plugin: 'com.android.application'
@@ -31,6 +32,7 @@ apply plugin: 'kotlin-parcelize'
 apply plugin: 'jacoco'
 apply plugin: 'androidx.navigation.safeargs.kotlin'
 apply plugin: 'kotlinx-serialization'
+apply plugin: 'com.google.devtools.ksp'
 
 if (gradle.mozconfig.substs.MOZILLA_OFFICIAL) {
     apply plugin: 'com.google.android.gms.oss-licenses-plugin'
@@ -538,6 +540,7 @@ nimbus {
 }
 
 dependencies {
+    implementation project('longfox')
     implementation project(':components:browser-engine-gecko')
     implementation project(':components:compose-awesomebar')
     implementation project(':components:compose-base')
@@ -657,6 +660,7 @@ dependencies {
     implementation libs.androidx.core.splashscreen
     implementation libs.androidx.datastore
     implementation libs.androidx.datastore.preferences
+    implementation libs.androidx.emoji2
     implementation libs.androidx.fragment
     implementation libs.androidx.fragment.compose
     implementation libs.androidx.lifecycle.common
@@ -690,6 +694,9 @@ dependencies {
     implementation libs.sentry
     implementation libs.androidx.documentfile
 
+    implementation libs.androidx.room.runtime
+    ksp libs.androidx.room.compiler
+
     debugImplementation libs.androidx.compose.ui.tooling
     debugImplementation libs.leakcanary
 
@@ -712,6 +719,7 @@ dependencies {
     testImplementation libs.mozilla.glean.forUnitTests
     testImplementation libs.robolectric
 
+    androidTestImplementation project(':components:support-android-test')
     androidTestImplementation libs.androidx.benchmark.junit4
     // We need a version constraint due to AGP silently trying to downgrade the version otherwise.
     // https://issuetracker.google.com/issues/349628366
@@ -737,6 +745,14 @@ dependencies {
     androidTestImplementation libs.leakcanary.instrumentation
     androidTestImplementation libs.mockk.android
     androidTestImplementation libs.mockwebserver
+    androidTestImplementation libs.okhttp
+    androidTestRuntimeOnly libs.okio
+    constraints {
+        // Various AndroidX dependencies pull in 1.1.1 transitively; OkHttp 5 requires 1.2.0.
+        implementation(libs.androidx.startup.runtime)
+        // okhttp is test-only; prevents older releases being resolved on the main classpath.
+        implementation(libs.okio)
+    }
 
     androidTestUtil libs.androidx.test.orchestrator
 

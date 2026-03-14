@@ -667,7 +667,7 @@ msix-packaging:
     fetch:
         type: git
         repo: https://github.com/mozilla/msix-packaging
-        revision: 8164b7ac5a67688e18fa2497fb31ba13ce9bfb15
+        revision: 1d068315fc1cff43c04837816c28a4a66cba22c1
 
 pkgconf:
     description: pkgconf 2.5.1
@@ -685,7 +685,7 @@ afl-plus-plus-4.0:
     fetch:
         type: git
         repo: https://github.com/AFLplusplus/AFLplusplus
-        revision: ada0855022ac6e77de74622d0ab61ca7a37b9a9c
+        revision: e5a8ba39ecf97d05e286fdd4e01da96554dbf64f
 
 cargo-vet:
     description: cargo-vet source
@@ -814,7 +814,7 @@ firefox-profiler:
     fetch:
         type: git
         repo: https://github.com/firefox-devtools/profiler
-        branch: production
+        revision: 74b959ceeb05df5e2394dd6d0a342b91d7cf14c4
 
 # See https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads
 windowsappsdk-redist:

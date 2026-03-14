@@ -2,6 +2,12 @@
 /* vim: set sts=2 sw=2 et tw=80: */
 "use strict";
 
+// TODO bug 1938594: test_move_tabs_of_splitview_to_other_window may trigger
+// this error. See https://bugzilla.mozilla.org/show_bug.cgi?id=2023037#c4
+PromiseTestUtils.allowMatchingRejectionsGlobally(
+  /Unexpected undefined tabState for onMoveToNewWindow/
+);
+
 function getRealTabByExtensionTabId(tabId) {
   const {
     Management: {
@@ -240,7 +246,12 @@ add_task(async function test_move_tabs_of_splitview_within_same_window() {
       );
 
       // Move single tab in split view: right to left.
-      await browser.tabs.move(tabId2, { index: 1 });
+      let moved = await browser.tabs.move(tabId2, { index: 1 });
+      browser.test.assertDeepEq(
+        [tabId2],
+        moved.map(t => t.id),
+        "tabs.move() returned tabs after moving right tab in split view"
+      );
       browser.test.assertDeepEq(
         [
           { index: 0, tabId: tabId0, splitViewId: -1 },
@@ -257,7 +268,12 @@ add_task(async function test_move_tabs_of_splitview_within_same_window() {
       );
 
       // Move single tab in split view: left to right.
-      await browser.tabs.move(tabId2, { index: 2 });
+      moved = await browser.tabs.move(tabId2, { index: 2 });
+      browser.test.assertDeepEq(
+        [tabId2],
+        moved.map(t => t.id),
+        "tabs.move() return value after moving left tab in split view"
+      );
       browser.test.assertDeepEq(
         [
           { index: 0, tabId: tabId0, splitViewId: -1 },
@@ -289,7 +305,12 @@ add_task(async function test_move_tabs_of_splitview_within_same_window() {
       );
 
       // Now move both tabs in the split view, to another position.
-      await browser.tabs.move([tabId1, tabId2], { index: 0 });
+      moved = await browser.tabs.move([tabId1, tabId2], { index: 0 });
+      browser.test.assertDeepEq(
+        [tabId1, tabId2],
+        moved.map(t => t.id),
+        "tabs.move() return value after moving both tabs of split view"
+      );
       browser.test.assertDeepEq(
         [
           { index: 0, tabId: tabId1, splitViewId },

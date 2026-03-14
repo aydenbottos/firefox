@@ -300,14 +300,6 @@ export const tokensTable = {
     },
     {
       value: {
-        default: "color-mix(in srgb, currentColor 10%, transparent)",
-        prefersContrast: "color-mix(in srgb, currentColor 41%, transparent)",
-        forcedColors: "CanvasText",
-      },
-      name: "--border-color-card",
-    },
-    {
-      value: {
         brand: {
           light: "var(--color-gray-30)",
           dark: "var(--color-gray-70)",
@@ -363,6 +355,15 @@ export const tokensTable = {
         forcedColors: "SelectedItem",
       },
       name: "--border-color-selected",
+    },
+    {
+      value: {
+        light: "var(--color-red-70)",
+        dark: "var(--color-red-20)",
+        prefersContrast: "var(--border-color)",
+        default: "light-dark(var(--color-red-70), var(--color-red-20))",
+      },
+      name: "--border-color-error",
     },
     { value: "var(--border-color)", name: "--badge-border-color" },
     {
@@ -485,6 +486,14 @@ export const tokensTable = {
       value: "var(--button-border-color-active)",
       name: "--button-border-color-selected",
     },
+    {
+      value: {
+        default: "color-mix(in srgb, currentColor 10%, transparent)",
+        prefersContrast: "color-mix(in srgb, currentColor 41%, transparent)",
+        forcedColors: "CanvasText",
+      },
+      name: "--card-border-color",
+    },
   ],
   "border-radius": [
     { value: "9999px", name: "--border-radius-circle" },
@@ -516,10 +525,6 @@ export const tokensTable = {
         "0 0.5px 2px var(--box-shadow-color-lighter-layer-1), 0 4px 16px var(--box-shadow-color-lighter-layer-2)",
       name: "--box-shadow-level-4",
     },
-    { value: "var(--box-shadow-level-1)", name: "--box-shadow-tab" },
-    { value: "var(--box-shadow-level-2)", name: "--box-shadow-card" },
-    { value: "var(--box-shadow-level-4)", name: "--box-shadow-card-hover" },
-    { value: "var(--box-shadow-level-3)", name: "--box-shadow-popup" },
     {
       value: {
         light: "rgba(0, 0, 0, 0.15)",
@@ -552,6 +557,10 @@ export const tokensTable = {
       },
       name: "--box-shadow-color-lighter-layer-2",
     },
+    { value: "var(--box-shadow-level-2)", name: "--card-box-shadow" },
+    { value: "var(--box-shadow-level-4)", name: "--card-box-shadow-hover" },
+    { value: "var(--box-shadow-level-3)", name: "--popup-box-shadow" },
+    { value: "var(--box-shadow-level-1)", name: "--tab-box-shadow" },
   ],
   color: [
     { value: "#f0f0f4", name: "--color-gray-20" },
@@ -809,15 +818,6 @@ export const tokensTable = {
     },
     { value: "2px", name: "--focus-outline-offset" },
     { value: "2px", name: "--focus-outline-width" },
-    {
-      value: {
-        light: "var(--color-red-70)",
-        dark: "var(--color-red-20)",
-        prefersContrast: "var(--border-color)",
-        default: "light-dark(var(--color-red-70), var(--color-red-20))",
-      },
-      name: "--outline-color-error",
-    },
     { value: "1px", name: "--link-focus-outline-offset" },
   ],
   "font-size": [
@@ -871,18 +871,18 @@ export const tokensTable = {
       },
       name: "--font-size-xxxlarge",
     },
+    { value: "var(--font-size-xxlarge)", name: "--font-size-heading-xlarge" },
+    { value: "var(--font-size-xlarge)", name: "--font-size-heading-large" },
+    { value: "var(--font-size-large)", name: "--font-size-heading-medium" },
     { value: "var(--font-size-root)", name: "--button-font-size" },
     { value: "var(--font-size-small)", name: "--button-font-size-small" },
-    { value: "var(--font-size-xxlarge)", name: "--heading-font-size-xlarge" },
-    { value: "var(--font-size-xlarge)", name: "--heading-font-size-large" },
-    { value: "var(--font-size-large)", name: "--heading-font-size-medium" },
   ],
   "font-weight": [
     { value: "normal", name: "--font-weight" },
     { value: 600, name: "--font-weight-semibold" },
     { value: 700, name: "--font-weight-bold" },
+    { value: "var(--font-weight-semibold)", name: "--font-weight-heading" },
     { value: "var(--font-weight-semibold)", name: "--button-font-weight" },
-    { value: "var(--font-weight-semibold)", name: "--heading-font-weight" },
   ],
   size: [
     { value: "var(--dimension-40)", name: "--size-image-xsmall" },
@@ -1381,11 +1381,6 @@ export const variableLookupTable = {
     default: "transparent",
     prefersContrast: "CanvasText",
   },
-  "border-color-card": {
-    default: "color-mix(in srgb, currentColor 10%, transparent)",
-    prefersContrast: "color-mix(in srgb, currentColor 41%, transparent)",
-    forcedColors: "CanvasText",
-  },
   "border-color-deemphasized": {
     brand: {
       light: "var(--color-gray-30)",
@@ -1424,6 +1419,12 @@ export const variableLookupTable = {
     default: "var(--color-accent-primary)",
     forcedColors: "SelectedItem",
   },
+  "border-color-error": {
+    light: "var(--color-red-70)",
+    dark: "var(--color-red-20)",
+    prefersContrast: "var(--border-color)",
+    default: "light-dark(var(--color-red-70), var(--color-red-20))",
+  },
   "border-radius-circle": "9999px",
   "border-radius-xsmall": "2px",
   "border-radius-small": "4px",
@@ -1438,10 +1439,6 @@ export const variableLookupTable = {
     "0 0.375px 1.5px var(--box-shadow-color-lighter-layer-1), 0 3px 12px var(--box-shadow-color-lighter-layer-2)",
   "box-shadow-level-4":
     "0 0.5px 2px var(--box-shadow-color-lighter-layer-1), 0 4px 16px var(--box-shadow-color-lighter-layer-2)",
-  "box-shadow-tab": "var(--box-shadow-level-1)",
-  "box-shadow-card": "var(--box-shadow-level-2)",
-  "box-shadow-card-hover": "var(--box-shadow-level-4)",
-  "box-shadow-popup": "var(--box-shadow-level-3)",
   "box-shadow-color-darker-layer-1": {
     light: "rgba(0, 0, 0, 0.15)",
     dark: "rgba(0, 0, 0, 0.2)",
@@ -1713,15 +1710,13 @@ export const variableLookupTable = {
     brand: { default: "2.2rem", comment: "33px" },
     platform: { default: "unset" },
   },
+  "font-size-heading-xlarge": "var(--font-size-xxlarge)",
+  "font-size-heading-large": "var(--font-size-xlarge)",
+  "font-size-heading-medium": "var(--font-size-large)",
   "font-weight": "normal",
   "font-weight-semibold": 600,
   "font-weight-bold": 700,
-  "outline-color-error": {
-    light: "var(--color-red-70)",
-    dark: "var(--color-red-20)",
-    prefersContrast: "var(--border-color)",
-    default: "light-dark(var(--color-red-70), var(--color-red-20))",
-  },
+  "font-weight-heading": "var(--font-weight-semibold)",
   "size-image-xsmall": "var(--dimension-40)",
   "size-image-small": "var(--dimension-48)",
   "size-image-medium": "var(--dimension-56)",
@@ -2065,12 +2060,15 @@ export const variableLookupTable = {
   "button-text-color-primary-selected":
     "var(--button-text-color-primary-active)",
   "button-text-color-selected": "var(--button-text-color-active)",
+  "card-border-color": {
+    default: "color-mix(in srgb, currentColor 10%, transparent)",
+    prefersContrast: "color-mix(in srgb, currentColor 41%, transparent)",
+    forcedColors: "CanvasText",
+  },
+  "card-box-shadow": "var(--box-shadow-level-2)",
+  "card-box-shadow-hover": "var(--box-shadow-level-4)",
   "checkbox-margin-inline": "var(--space-small)",
   "checkbox-size": "var(--size-item-small)",
-  "heading-font-size-xlarge": "var(--font-size-xxlarge)",
-  "heading-font-size-large": "var(--font-size-xlarge)",
-  "heading-font-size-medium": "var(--font-size-large)",
-  "heading-font-weight": "var(--font-weight-semibold)",
   "icon-color": {
     light: "var(--color-gray-70)",
     dark: "var(--color-gray-05)",
@@ -2130,6 +2128,8 @@ export const variableLookupTable = {
   },
   "link-focus-outline-offset": "1px",
   "page-main-content-width": { brand: { default: "664px" } },
+  "popup-box-shadow": "var(--box-shadow-level-3)",
+  "tab-box-shadow": "var(--box-shadow-level-1)",
   "table-background-color": {
     light: "#f8f8fa",
     dark: "rgb(35, 34, 43)",

@@ -59,25 +59,43 @@ Object.assign(Chat, {
    * @param {openAIEngine} engineInstance
    * @param {object} [context]
    * @param {BrowsingContext} [context.browsingContext]
-   * @yields {string} Assistant text chunks
    */
-  async *fetchWithHistory(conversation, engineInstance, context = {}) {
+  async fetchWithHistory(conversation, engineInstance, context = {}) {
     const fxAccountToken = await openAIEngine.getFxAccountToken();
+    if (!fxAccountToken) {
+      console.error("fetchWithHistory Account Token null or undefined");
+      const fxaError = new Error("FxA token unavailable");
+      fxaError.error = 4; // ACCOUNT_ERROR: triggers FxA sign-in prompt in the UI
+      throw fxaError;
+    }
 
     const toolRoleOpts = new ToolRoleOpts(this.modelId);
     const currentTurn = conversation.currentTurnIndex();
     const config = engineInstance.getConfig(engineInstance.feature);
     const inferenceParams = config?.parameters || {};
 
+    /**
+     * For the first turn only, we use exactly what the user typed as the `run_search` search query.
+     * To make that work, we use a different tool definition for the first turn vs. all subsequent turns.
+     */
+    let chatToolsConfig = structuredClone(toolsConfig);
+    let isVerbatimQuery = true;
+    if (currentTurn > 0) {
+      chatToolsConfig =
+        RunSearch.setGeneratedSearchQueryDescription(chatToolsConfig);
+      isVerbatimQuery = false;
+    }
+
     const allAllowedUrls = new Set();
     let fullResponseText = "";
+    const searchExecuted = conversation._searchExecutedTurn === currentTurn;
 
     const streamModelResponse = () =>
       engineInstance.runWithGenerator({
         streamOptions: { enabled: true },
         fxAccountToken,
         tool_choice: "auto",
-        tools: toolsConfig,
+        tools: chatToolsConfig,
         args: conversation.getMessagesInOpenAiFormat(),
         ...inferenceParams,
       });
@@ -86,16 +104,11 @@ Object.assign(Chat, {
       let pendingToolCalls = null;
 
       try {
-        for await (const chunk of streamModelResponse()) {
-          if (chunk?.text) {
-            fullResponseText += chunk.text;
-            yield chunk.text;
-          }
-
-          if (chunk?.toolCalls?.length) {
-            pendingToolCalls = chunk.toolCalls;
-          }
-        }
+        const response = await conversation.receiveResponse(
+          streamModelResponse()
+        );
+        fullResponseText = response.fullResponseText;
+        pendingToolCalls = response.pendingToolCalls;
       } catch (err) {
         console.error("fetchWithHistory streaming error:", err);
         throw err;
@@ -104,6 +117,35 @@ Object.assign(Chat, {
       if (!pendingToolCalls || pendingToolCalls.length === 0) {
         this._validateCitations(fullResponseText, allAllowedUrls);
         return;
+      }
+
+      // Guard: if the first pending tool call is a duplicate run_search,
+      // return an error tool result so the model continues without
+      // executing the search or navigating the browser.
+      // @todo Bug 2006159 - Check all pending tool calls, not just the first
+      const firstPending = pendingToolCalls[0]?.function;
+      if (firstPending?.name === "run_search" && searchExecuted) {
+        const blockedCalls = pendingToolCalls.slice(0, 1).map(tc => ({
+          id: tc.id,
+          type: "function",
+          function: {
+            name: tc.function.name,
+            arguments: tc.function.arguments || "{}",
+          },
+        }));
+        conversation.addAssistantMessage("function", {
+          tool_calls: blockedCalls,
+        });
+
+        for (const tc of pendingToolCalls.slice(0, 1)) {
+          const content = {
+            tool_call_id: tc.id,
+            body: "ERROR: run_search tool call error: only one allowed per user message. Try run_search tool call again only after the next user message if prompted. Do not hallucinate search results.",
+            name: tc.function.name,
+          };
+          conversation.addToolCallMessage(content, currentTurn, toolRoleOpts);
+        }
+        continue;
       }
 
       // @todo Bug 2006159 - Implement parallel tool calling
@@ -137,8 +179,13 @@ Object.assign(Chat, {
           continue;
         }
 
-        if (toolName === "run_search") {
-          yield { searching: true, query: toolParams.query };
+        // Make sure we aren't using a generated query when we shouldn't be
+        if (
+          toolName === "run_search" &&
+          isVerbatimQuery &&
+          toolParams.hasOwnProperty("query")
+        ) {
+          delete toolParams.query;
         }
 
         let result, searchHandoffBrowser;
@@ -161,6 +208,7 @@ Object.assign(Chat, {
             }
             searchHandoffBrowser = context.browsingContext.embedderElement;
             result = await toolFunc(params ?? {}, context, secProps);
+            conversation._searchExecutedTurn = currentTurn;
           } else if (toolName === "get_page_content") {
             result = await toolFunc(params, undefined, secProps);
           } else {
